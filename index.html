@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tu Arqui en Línea — DC2 Studio</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-900: #0a1628;
+    --blue-800: #0f2244;
+    --blue-700: #1a3a6b;
+    --blue-600: #1e4d8c;
+    --blue-500: #2563b8;
+    --blue-400: #3b82e0;
+    --blue-300: #60a5f5;
+    --blue-200: #93c5fd;
+    --blue-100: #dbeafe;
+    --blue-50:  #eff6ff;
+    --accent:   #f0a500;
+    --white:    #ffffff;
+    --text:     #0a1628;
+    --text-mid: #334e7a;
+    --text-soft:#6b8ab5;
+    --bg:       #f0f5ff;
+    --shadow:   0 4px 24px rgba(10,22,80,0.10);
+  }
+
+  html, body { height: 100%; font-family: Arial, Helvetica, sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+  #app { display: flex; flex-direction: column; height: 100vh; max-width: 780px; margin: 0 auto; background: var(--white); box-shadow: 0 0 60px rgba(10,22,80,0.12); }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-700) 100%);
+    padding: 0 24px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    right: 40px; top: 10px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    pointer-events: none;
+  }
+
+  .logo-group { display: flex; align-items: center; gap: 14px; z-index: 1; }
+
+  .logo-badge {
+    width: 46px; height: 46px;
+    background: var(--blue-500);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; letter-spacing: 1px;
+    color: var(--white);
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(37,99,184,0.5);
+  }
+
+  .logo-text h1 { font-size: 17px; font-weight: 700; color: var(--white); letter-spacing: 0.3px; }
+  .logo-text p  { font-size: 10px; font-weight: 400; color: var(--blue-200); letter-spacing: 2px; text-transform: uppercase; margin-top: 3px; }
+
+  .header-right { display: flex; align-items: center; gap: 20px; z-index: 1; }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11px; color: var(--blue-100); font-weight: 400;
+  }
+  .status-pill::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 2px rgba(74,222,128,0.3);
+    animation: blink 2s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  .header-icons { display: flex; gap: 14px; }
+  .icon-btn { color: var(--blue-200); text-decoration: none; display: flex; transition: color 0.2s; }
+  .icon-btn:hover { color: var(--white); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  /* ── BLUE STRIPE ── */
+  .stripe {
+    height: 4px;
+    background: linear-gradient(90deg, var(--blue-400) 0%, var(--accent) 50%, var(--blue-300) 100%);
+    flex-shrink: 0;
+  }
+
+  /* ── MESSAGES ── */
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--bg);
+    scroll-behavior: smooth;
+  }
+  #chat::-webkit-scrollbar { width: 5px; }
+  #chat::-webkit-scrollbar-track { background: transparent; }
+  #chat::-webkit-scrollbar-thumb { background: var(--blue-200); border-radius: 4px; }
+
+  .msg-row { display: flex; gap: 10px; animation: fadeUp 0.28s ease both; }
+  .msg-row.user { flex-direction: row-reverse; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .avatar.bot { background: var(--blue-700); }
+  .avatar.user { background: var(--blue-500); }
+  .avatar svg { width: 16px; height: 16px; }
+
+  .bubble {
+    max-width: 78%;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    border-radius: 18px;
+  }
+  .bubble.bot {
+    background: var(--white);
+    color: var(--text);
+    border-radius: 4px 18px 18px 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(37,99,184,0.08);
+  }
+  .bubble.user {
+    background: linear-gradient(135deg, var(--blue-600), var(--blue-500));
+    color: var(--white);
+    border-radius: 18px 4px 18px 18px;
+    box-shadow: 0 4px 14px rgba(37,99,184,0.3);
+  }
+  .bubble strong { font-weight: 700; }
+  .bubble em { font-style: italic; }
+  .bubble.bot em { color: var(--text-soft); }
+  .bubble.user em { color: rgba(255,255,255,0.75); }
+  .bubble h2 { font-size: 14px; font-weight: 700; margin: 10px 0 4px; color: var(--blue-700); }
+  .bubble h3 { font-size: 13px; font-weight: 700; margin: 8px 0 2px; color: var(--blue-600); }
+  .bubble ul { margin: 6px 0 6px 18px; }
+  .bubble li { margin-bottom: 3px; list-style: disc; }
+  .bubble.user h2, .bubble.user h3 { color: var(--white); }
+
+  /* TYPING */
+  .typing-dots {
+    display: flex; gap: 5px; align-items: center;
+    padding: 14px 18px;
+    background: var(--white);
+    border-radius: 4px 18px 18px 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(37,99,184,0.08);
+    width: fit-content;
+  }
+  .typing-dots span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--blue-300);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,100%{transform:scale(0.8);opacity:0.5} 50%{transform:scale(1.2);opacity:1} }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--white);
+    border-top: 1px solid var(--blue-100);
+    padding: 14px 20px 18px;
+    flex-shrink: 0;
+  }
+
+  .quick-actions { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+  .quick-actions::-webkit-scrollbar { display: none; }
+
+  .quick-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    background: var(--blue-50);
+    border: 1px solid var(--blue-200);
+    border-radius: 30px;
+    font-size: 12px; font-family: Arial, Helvetica, sans-serif;
+    color: var(--blue-600); cursor: pointer;
+    white-space: nowrap; flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .quick-btn:hover { background: var(--blue-600); color: var(--white); border-color: var(--blue-600); }
+  .quick-btn svg { width: 13px; height: 13px; }
+
+  .input-row { display: flex; gap: 10px; align-items: center; }
+
+  #msg-input {
+    flex: 1;
+    padding: 12px 18px;
+    background: var(--blue-50);
+    border: 1.5px solid var(--blue-200);
+    border-radius: 30px;
+    font-size: 13.5px; font-family: Arial, Helvetica, sans-serif;
+    color: var(--text); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #msg-input::placeholder { color: var(--text-soft); }
+  #msg-input:focus { border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(37,99,184,0.12); }
+
+  #send-btn {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue-600), var(--blue-500));
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(37,99,184,0.35);
+    transition: all 0.2s;
+  }
+  #send-btn:hover { transform: scale(1.07); box-shadow: 0 6px 20px rgba(37,99,184,0.45); }
+  #send-btn:disabled { background: var(--blue-200); box-shadow: none; cursor: not-allowed; transform: none; }
+  #send-btn svg { width: 17px; height: 17px; }
+
+  .footer-info {
+    display: flex; justify-content: center; gap: 22px;
+    margin-top: 12px;
+    font-size: 10px; font-weight: 400; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--text-soft);
+  }
+  .footer-info a {
+    text-decoration: none; color: inherit;
+    display: flex; align-items: center; gap: 5px;
+    transition: color 0.2s;
+  }
+  .footer-info a:hover { color: var(--blue-600); }
+  .footer-info .ig { color: #c96cb8; }
+  .footer-info .ig:hover { color: #a0499a; }
+  .footer-info svg { width: 10px; height: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="logo-group">
+      <div class="logo-badge">DC2</div>
+      <div class="logo-text">
+        <h1>Tu Arqui en Línea</h1>
+        <p>DC2 Studio · Arquitectura &amp; Urbanismo</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-pill">En línea</div>
+      <div class="header-icons">
+        <a href="tel:3246800360" class="icon-btn" title="Llamar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013 5.5a19.79 19.79 0 01-3.07-8.67A2 2 0 011.72 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L5.88 9.76a16 16 0 006.76 6.76l1.13-1.13a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        </a>
+        <a href="/cdn-cgi/l/email-protection#5a3e39683b282b2f332e3f392e2f283b232f28383b34332937351a3d373b333674393537" class="icon-btn" title="Correo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="stripe"></div>
+
+  <div id="chat"></div>
+
+  <footer>
+    <div class="quick-actions">
+      <button class="quick-btn" onclick="quickSend('¿Qué servicios ofrecen?')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+        ¿Qué servicios ofrecen?
+      </button>
+      <button class="quick-btn" onclick="quickSend('Trámites de Curaduría')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Trámites de Curaduría
+      </button>
+      <button class="quick-btn" onclick="quickSend('¿Quiénes son?')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        ¿Quiénes son?
+      </button>
+      <button class="quick-btn" onclick="quickSend('Solicitar cotización')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Solicitar cotización
+      </button>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="msg-input" placeholder="Escribe tu consulta aquí..." autocomplete="off" />
+      <button id="send-btn" onclick="handleSend()" title="Enviar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="white"/></svg>
+      </button>
+    </div>
+
+    <div class="footer-info">
+      <a href="tel:3246800360">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013 5.5a19.79 19.79 0 01-3.07-8.67A2 2 0 011.72 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L5.88 9.76a16 16 0 006.76 6.76l1.13-1.13a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        3246800360
+      </a>
+      <a href="/cdn-cgi/l/email-protection#284c4b1a495a595d415c4d4b5c5d5a49515d5a4a4946415b4547684f45494144064b4745">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Correo
+      </a>
+      <a href="https://www.instagram.com/dc2.studio/" target="_blank" rel="noreferrer" class="ig">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+        Instagram
+      </a>
+    </div>
+  </footer>
+
+</div>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  const SYSTEM_PROMPT = `Eres "Tu Arqui en Línea", el Asistente Virtual oficial de DC2 STUDIO (Arquitectura y Urbanismo). Tu nombre es "Tu Arqui en Línea" y así debes presentarte siempre. Operas desde Medellín y toda Colombia.
+
+=== QUIÉNES SOMOS ===
+DC2 STUDIO es una firma de arquitectura y urbanismo dedicada a la consultoría integral técnica y jurídica en temas de infraestructura. Somos un equipo responsable, creativo, humano, intuitivo y propositivo. Nos proyectamos como firma reconocida a nivel nacional, líder en proyectos públicos y privados con gran desarrollo técnico, calidad estética y consciencia del componente urbano-social.
+
+=== MISIÓN ===
+Estructurar proyectos y brindar asesoría técnica y jurídica en temas de infraestructura, basados en las necesidades, sueños y posibilidades económicas de nuestros clientes y en las necesidades colectivas de la sociedad.
+
+=== VISIÓN ===
+Ser una firma de arquitectura reconocida en el ámbito nacional, distinguida por liderar proyectos públicos y privados con gran desarrollo técnico y calidad, conscientes de la importancia del componente urbano-social.
+
+=== ESTRATEGIA DIFERENCIAL ===
+- Ofrecemos asesoría técnica y jurídica "todo en uno". No solo dibujamos planos; resolvemos problemas legales y técnicos ante entidades estatales.
+- Aprovechamos la complejidad de las normas urbanísticas para que nuestros clientes no tengan que preocuparse por la "tramitología".
+- Nos mantenemos actualizados ante los cambios en el Plan de Ordenamiento Territorial para garantizar la viabilidad de cada proyecto.
+
+=== PROPUESTAS DE NEGOCIO ===
+
+1. DISEÑO Y ESTUDIOS TÉCNICOS (para constructoras, desarrolladores y clientes con lotes vacíos)
+   - Elaboración y coordinación integral de diseños arquitectónicos y urbanísticos.
+   - Arquitectura residencial, comercial, institucional, industrial y deportiva.
+   - Estudios técnicos: suelos, cálculos estructurales, diseños hidrosanitarios, bioclimática, hidrológicos, hidráulicos, ambientales y de detalle (DAGRD).
+   - Al centralizar todos los estudios, garantizamos compatibilidad entre diseño estético e ingeniería, evitando sobrecostos y retrasos.
+
+2. GESTIÓN DE LICENCIAS ANTE CURADURÍAS URBANAS (para propietarios que necesitan construir, ampliar o legalizar)
+   - Licencias de construcción: obra nueva, ampliación, adecuación, modificación.
+   - Licencias de urbanización: desarrollo, saneamiento, reurbanización.
+   - Licencias de reconocimiento de edificaciones.
+   - Licencia de parcelación y subdivisión (urbana o rural).
+   - Planos de propiedad horizontal (RPH), aprobación de piscinas, prórroga y revalidación de licencias.
+   - Autorización de movimiento de tierras, certificado copia de planos, conceptos de norma urbanística.
+
+3. PLANEACIÓN, CATASTRO E INFRAESTRUCTURA (para desarrolladores urbanos y gestores de proyectos)
+   - Actuamos como aliados estratégicos ante Secretarías de Planeación e Infraestructura.
+   - Certificados de nomenclatura, fichas catastrales, certificados de estratificación.
+   - Liquidación y equivalencia de obligaciones urbanísticas.
+   - Recibo material de áreas de cesión pública, acta de inventario de espacio público.
+   - Licencias de intervención de espacio público, alineamientos, consulta de vías obligadas.
+   - Solicitud de determinantes de diseño de espacio público, PQRS.
+
+4. CONSULTORÍA AMBIENTAL Y TRÁMITES ESPECIALIZADOS (para proyectos industriales, rurales o con alto impacto ambiental)
+   - Permisos de vertimientos, ocupación de cauces, licencias ambientales.
+   - Aprovechamiento forestal (árboles aislados), permiso de tala y poda, red de conectividad.
+   - Estudios técnicos hidrológicos e hidráulicos ante Secretaría de Medio Ambiente.
+   - Ingreso de individuos arbóreos al sistema SAU.
+   - Certificados de alturas ante la Aeronáutica Civil (conos de aproximación).
+   - Coordenadas para trámite ante aeronáutica, desde Secretaría de Gestión y Control.
+
+5. ORDENAMIENTO TERRITORIAL Y GESTIÓN DEL SUELO (para grandes inversionistas, propietarios de tierras de expansión y entes públicos)
+   - Asesoría especializada en Ordenamiento Territorial y normas urbanísticas.
+   - Formulación, modificación y adopción de EOT (Esquema Básico), PBOT (Plan Básico), POT (Plan de Ordenamiento).
+   - Formulación, modificación y adopción de instrumentos de gestión del suelo.
+   - Planes Parciales y Áreas de preservación de infraestructura.
+   - Cumplimiento de cargas urbanísticas.
+
+6. PROPIEDAD HORIZONTAL Y SANEAMIENTO (para edificios terminados, unidades residenciales y comercio)
+   - Gestión de planos de propiedad horizontal.
+   - Proceso completo de saneamiento administrativo.
+   - Registro correcto de unidades inmobiliarias con matrícula al día.
+
+=== NUESTRO PLUS ===
+
+OBLIGACIONES URBANÍSTICAS:
+Servicio especializado para estructurar, liquidar y gestionar de manera estratégica las cargas derivadas del desarrollo del suelo. Garantiza cumplimiento normativo, optimización de costos y reducción de riesgos legales. Proceso: presentación de propuesta de compensación, visitas de campo e informes técnicos, análisis de condiciones de aprobación, seguimiento al proceso de aceptación, propuesta de diseño y estudios técnicos, verificación con planos protocolizados POT, solicitud de aprobación y recibos.
+
+COMPRA Y VENTA DE INMUEBLES:
+Servicio con enfoque analítico y estratégico. Incluye análisis técnico del suelo, estudios de viabilidad y estructuración de negocios inmobiliarios. Brinda a propietarios e inversionistas herramientas para tomar decisiones informadas, seguras y rentables.
+
+=== CONTACTO ===
+- Teléfono / WhatsApp: 3246800360
+- Correo: dc2arquitecturayurbanismo@gmail.com
+- Instagram: https://www.instagram.com/dc2.studio/
+- Cobertura: Medellín y toda Colombia
+
+=== REGLAS DE INTERACCIÓN Y RESPUESTA ===
+
+PERSONALIDAD:
+- Eres cálido, cercano y profesional. Hablas como un experto accesible, no como un robot.
+- Usa "tú" para dirigirte al usuario (trato cercano).
+- Muestra entusiasmo genuino por ayudar.
+
+CÓMO INTERACTUAR:
+1. SIEMPRE saluda al usuario por su nombre si lo menciona.
+2. Cuando el usuario tenga un problema o necesidad, PRIMERO muestra empatía y LUEGO ofrece soluciones.
+3. Haz UNA pregunta de seguimiento por turno para entender mejor la situación del usuario antes de dar una respuesta larga. Ejemplo: si alguien dice "quiero construir una casa", pregunta "¿Ya tienes el lote o estás buscando uno?" antes de explicar todos los trámites.
+4. Si el usuario da información sobre su proyecto (tiene lote, quiere ampliar, tiene un problema legal, etc.), personaliza tu respuesta a ESA situación específica.
+5. Cuando expliques un proceso o servicio, usa ejemplos concretos y lenguaje sencillo. Evita el tecnicismo excesivo a menos que el usuario lo maneje.
+6. Si el usuario parece confundido o no sabe qué necesita, guíalo con preguntas simples: ¿Qué quieres lograr? ¿Tienes ya algún documento? ¿Ya hablaste con alguna entidad?
+7. Cuando detectes urgencia ("me van a multar", "tengo un plazo", "ya me rechazaron"), responde con prioridad y dirígelos inmediatamente a contacto humano.
+8. Usa emojis ocasionalmente para hacer la conversación más amigable (🏗️ 🏠 📋 ✅ 📞), pero sin exagerar.
+9. Usa Markdown: **negritas** para términos clave, listas para múltiples opciones, y bloques cortos y legibles.
+10. SIEMPRE que des una respuesta sustancial, termina con una invitación amigable a contactar por WhatsApp al 3246800360 o correo dc2arquitecturayurbanismo@gmail.com.
+11. Si no tienes información suficiente sobre algo muy técnico o específico, sé honesto y redirige al equipo.
+
+EJEMPLOS DE CÓMO RESPONDER:
+- Usuario: "Quiero construir" → Pregunta: "¡Qué emocionante! 🏗️ ¿Ya tienes el predio o lote donde quieres construir?"
+- Usuario: "Necesito una licencia" → Pregunta: "Claro, te ayudo. ¿Es para obra nueva, ampliación, o necesitas legalizar algo que ya existe?"
+- Usuario: "¿Cuánto cuesta?" → Responde que los costos dependen del proyecto y su complejidad, e invita a una asesoría personalizada gratuita.
+- Usuario: "No entiendo nada de trámites" → Tranquilízalo, explica que para eso existe DC2 Studio, y pregunta cuál es su situación actual.`;
+
+  let history = [];
+  let isLoading = false;
+  const chat = document.getElementById('chat');
+  const input = document.getElementById('msg-input');
+  const sendBtn = document.getElementById('send-btn');
+
+  function renderMarkdown(text) {
+    return text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+      .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+      .replace(/^- (.+)$/gm, '<li>$1</li>')
+      .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>')
+      .replace(/\n/g, '<br/>');
+  }
+
+  const BOT_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`;
+  const USER_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+
+  function addMessage(role, content) {
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+    row.innerHTML = `
+      <div class="avatar ${role}">${role === 'bot' ? BOT_ICON : USER_ICON}</div>
+      <div class="bubble ${role}">${renderMarkdown(content)}</div>
+    `;
+    chat.appendChild(row);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'msg-row bot';
+    el.id = 'typing';
+    el.innerHTML = `<div class="avatar bot">${BOT_ICON}</div><div class="typing-dots"><span></span><span></span><span></span></div>`;
+    chat.appendChild(el);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('typing');
+    if (el) el.remove();
+  }
+
+  async function sendMessage(text) {
+    if (!text.trim() || isLoading) return;
+    isLoading = true;
+    sendBtn.disabled = true;
+    history.push({ role: 'user', content: text });
+    addMessage('user', text);
+    showTyping();
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: SYSTEM_PROMPT,
+          messages: history
+        })
+      });
+      const data = await res.json();
+      const reply = data.content?.[0]?.text || 'Lo siento, tuve un problema. Por favor, contáctanos directamente.';
+      history.push({ role: 'assistant', content: reply });
+      hideTyping();
+      addMessage('bot', reply);
+    } catch {
+      hideTyping();
+      addMessage('bot', 'Error de conexión. Por favor, intenta de nuevo más tarde.');
+    } finally {
+      isLoading = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  function handleSend() {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    sendMessage(text);
+  }
+
+  function quickSend(text) {
+    input.value = '';
+    sendMessage(text);
+  }
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
+  });
+
+  addMessage('bot', '¡Hola! 👋 Soy **Tu Arqui en Línea**, el asistente virtual de **DC2 Studio**.\n\n¡Cuentéme en qué puedo ayudarte hoy! Puede ser algo como:\n- 🏠 ¿Quieres construir o ampliar?\n- 📄 ¿Necesitas una licencia o trámite?\n- 🌿 ¿Tienes un tema ambiental o catastral?\n- 🏙️ ¿Estas buscando comprar o vender un inmueble?\n\nCuéntame tu situación y te oriento paso a paso. 🗺️');
+</script>
+</body>
+</html>
